@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <!-- Animated gradient background -->
+    <div class="login-bg"></div>
+
+    <div class="login-card">
+        <!-- Logo -->
+        <div class="login-logo">
+            <span class="logo-icon">🚀</span>
+            <span class="logo-text" style="font-size:28px;font-weight:700;background:linear-gradient(135deg,#6C63FF,#00D9FF);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">JobReach</span>
+            <p>Automated LinkedIn Job Outreach System</p>
+        </div>
+
+        <!-- Login Form -->
+        <form method="POST" action="{{ url_for('login') }}">
+            <!-- User Name -->
+            <div class="form-group">
+                <label class="form-label" for="user_name">Your Name</label>
+                <div class="input-icon-wrap">
+                    <span class="input-icon">👤</span>
+                    <input type="text" id="user_name" name="user_name" class="form-control"
+                           placeholder="Ritik Raj" value="Ritik Raj">
+                </div>
+            </div>
+
+            <!-- LinkedIn Email -->
+            <div class="form-group">
+                <label class="form-label" for="linkedin_email">LinkedIn Email</label>
+                <div class="input-icon-wrap">
+                    <span class="input-icon">💼</span>
+                    <input type="email" id="linkedin_email" name="linkedin_email" class="form-control"
+                           placeholder="your-email@example.com" required>
+                </div>
+            </div>
+
+            <!-- LinkedIn Password -->
+            <div class="form-group">
+                <label class="form-label" for="linkedin_password">LinkedIn Password</label>
+                <div class="input-icon-wrap">
+                    <span class="input-icon">🔒</span>
+                    <input type="password" id="linkedin_password" name="linkedin_password" class="form-control"
+                           placeholder="••••••••" required>
+                </div>
+            </div>
+
+            <!-- Gmail Email -->
+            <div class="form-group">
+                <label class="form-label" for="gmail_email">Gmail Email</label>
+                <div class="input-icon-wrap">
+                    <span class="input-icon">📧</span>
+                    <input type="email" id="gmail_email" name="gmail_email" class="form-control"
+                           placeholder="your-email@gmail.com" required>
+                </div>
+            </div>
+
+            <!-- Gmail App Password -->
+            <div class="form-group">
+                <label class="form-label" for="gmail_app_password">Gmail App Password</label>
+                <div class="input-icon-wrap">
+                    <span class="input-icon">🔑</span>
+                    <input type="password" id="gmail_app_password" name="gmail_app_password" class="form-control"
+                           placeholder="16-character app password" required>
+                </div>
+                <p class="form-hint">
+                    Generate at: Google Account → Security → 2-Step Verification → App Passwords
+                </p>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%;margin-top:8px;">
+                🚀 Launch Dashboard
+            </button>
+        </form>
+
+        <!-- Footer -->
+        <div class="login-footer">
+            ⚠️ Educational / Demo Project — Not for unauthorized use
+        </div>
+    </div>
+</div>
+{% endblock %}

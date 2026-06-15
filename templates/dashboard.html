@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <h1>📊 Dashboard</h1>
+    <p>Welcome back, {{ session.get('user_name', 'User') }}! Here's your outreach overview.</p>
+</div>
+
+<!-- Stats Grid -->
+<div class="stats-grid">
+    <div class="stat-card purple" style="animation-delay: 0.1s;">
+        <div class="stat-icon">🔍</div>
+        <div class="stat-number">{{ total_jobs }}</div>
+        <div class="stat-label">Jobs Found</div>
+    </div>
+    <div class="stat-card cyan" style="animation-delay: 0.2s;">
+        <div class="stat-icon">📧</div>
+        <div class="stat-number">{{ total_emails }}</div>
+        <div class="stat-label">Emails Sent</div>
+    </div>
+    <div class="stat-card green" style="animation-delay: 0.3s;">
+        <div class="stat-icon">⭐</div>
+        <div class="stat-number">{{ total_bookmarked }}</div>
+        <div class="stat-label">Bookmarked</div>
+    </div>
+    <div class="stat-card yellow" style="animation-delay: 0.4s;">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-number">{{ total_pending }}</div>
+        <div class="stat-label">Pending</div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="quick-actions">
+    <a href="{{ url_for('search') }}" class="btn btn-primary">🔍 Search Jobs</a>
+    <a href="{{ url_for('export_csv') }}" class="btn btn-accent">📥 Export CSV</a>
+    <a href="{{ url_for('export_excel') }}" class="btn btn-success">📊 Export Excel</a>
+    <a href="{{ url_for('upload') }}" class="btn btn-outline">📎 Upload Resume</a>
+</div>
+
+<!-- Recent Jobs -->
+<div class="card mb-3">
+    <div class="card-header">
+        <span class="card-title">🗂️ Recent Jobs</span>
+        <a href="{{ url_for('search') }}" class="btn btn-sm btn-outline">View All</a>
+    </div>
+
+    {% if recent_jobs %}
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Recruiter</th>
+                    <th>Company</th>
+                    <th>Role</th>
+                    <th>Email</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for job in recent_jobs %}
+                <tr data-job-id="{{ job.id }}">
+                    <td>{{ job.recruiter_name or 'N/A' }}</td>
+                    <td>{{ job.company_name or 'N/A' }}</td>
+                    <td>{{ job.role_name or 'N/A' }}</td>
+                    <td class="truncate">{{ job.email or 'N/A' }}</td>
+                    <td>{{ job.scraped_at.strftime('%b %d, %H:%M') if job.scraped_at else '—' }}</td>
+                    <td>
+                        <div class="table-actions">
+                            <button class="btn btn-icon btn-outline" data-bookmark-id="{{ job.id }}"
+                                    onclick="toggleBookmark({{ job.id }})"
+                                    title="{{ 'Remove Bookmark' if job.bookmarked else 'Add Bookmark' }}">
+                                {{ '★' if job.bookmarked else '☆' }}
+                            </button>
+                            {% if job.email and not job.email_sent %}
+                            <button class="btn btn-icon btn-accent btn-send-email"
+                                    onclick="sendEmail({{ job.id }})" title="Send Email">📧</button>
+                            {% elif job.email_sent %}
+                            <span class="badge badge-success">Sent</span>
+                            {% endif %}
+                            {% if job.post_url %}
+                            <a href="{{ job.post_url }}" target="_blank"
+                               class="btn btn-icon btn-outline" title="View Post">↗</a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <span class="empty-state-icon">🔍</span>
+        <p class="empty-state-text">No jobs found yet</p>
+        <p class="empty-state-hint">Start a search to discover job postings!</p>
+        <a href="{{ url_for('search') }}" class="btn btn-primary">Start Searching</a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Search History -->
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">🕐 Recent Searches</span>
+        <a href="{{ url_for('history') }}" class="btn btn-sm btn-outline">Full History</a>
+    </div>
+
+    {% if search_history %}
+    <div class="keyword-tags-wrap">
+        {% for s in search_history %}
+        <span class="keyword-tag" onclick="window.location='{{ url_for('search') }}'">
+            {{ s.keyword }}
+            <span class="tag-count">{{ s.results_count }}</span>
+        </span>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-muted" style="padding: 20px 0; text-align: center;">No searches yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

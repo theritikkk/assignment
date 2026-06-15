@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Automated LinkedIn Job Outreach System - Educational Demo">
+    <title>{% block title %}LinkedIn Outreach{% endblock %} | JobReach</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    {% if session.get('logged_in') %}
+    <!-- ===== Sidebar ===== -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <span class="logo-icon">🚀</span>
+                <span class="logo-text">JobReach</span>
+            </div>
+        </div>
+
+        <ul class="nav-menu">
+            <li>
+                <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                    <span class="nav-icon">📊</span> Dashboard
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('search') }}" class="nav-link {% if request.endpoint == 'search' %}active{% endif %}">
+                    <span class="nav-icon">🔍</span> Search Jobs
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('email_page') }}" class="nav-link {% if request.endpoint == 'email_page' %}active{% endif %}">
+                    <span class="nav-icon">📧</span> Send Email
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('upload') }}" class="nav-link {% if request.endpoint == 'upload' %}active{% endif %}">
+                    <span class="nav-icon">📎</span> Upload Resume
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('history') }}" class="nav-link {% if request.endpoint == 'history' %}active{% endif %}">
+                    <span class="nav-icon">📜</span> History
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <span class="user-avatar">{{ session.get('user_name', 'User')[0] | upper }}</span>
+                <span class="user-name">{{ session.get('user_name', 'User') }}</span>
+            </div>
+            <a href="{{ url_for('logout') }}" class="nav-link logout-link">
+                <span class="nav-icon">🚪</span> Logout
+            </a>
+        </div>
+    </nav>
+
+    <!-- Mobile Hamburger -->
+    <button class="hamburger" id="hamburger" onclick="toggleSidebar()">
+        <span></span><span></span><span></span>
+    </button>
+    {% endif %}
+
+    <!-- ===== Main Content ===== -->
+    <main class="main-content {% if not session.get('logged_in') %}full-width{% endif %}">
+
+        <!-- Toast Container (for JS-generated toasts) -->
+        <div class="toast-container" id="toastContainer"></div>
+
+        <!-- Flash Messages (server-side) -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="toast toast-{{ category }} show">
+                    <span class="toast-icon">
+                        {% if category == 'success' %}✅
+                        {% elif category == 'error' %}❌
+                        {% elif category == 'warning' %}⚠️
+                        {% else %}ℹ️{% endif %}
+                    </span>
+                    <span class="toast-message">{{ message }}</span>
+                    <button class="toast-close" onclick="dismissToast(this.parentElement)">×</button>
+                </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loadingOverlay">
+            <div class="loading-spinner"></div>
+            <p class="loading-text" id="loadingText">Processing...</p>
+        </div>
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

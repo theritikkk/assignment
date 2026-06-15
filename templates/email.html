@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% block title %}Send Emails{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <h1>📧 Send Emails</h1>
+    <p>Send professional outreach emails to recruiters with your resume attached.</p>
+</div>
+
+<div class="email-layout">
+    <!-- Left: Pending Recipients -->
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title">📋 Pending Recipients</span>
+            <button class="btn btn-sm btn-primary" onclick="sendSelectedEmails()">
+                ✉️ Send Selected
+            </button>
+        </div>
+
+        {% if pending_jobs %}
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Select</th>
+                        <th>Recruiter</th>
+                        <th>Company</th>
+                        <th>Role</th>
+                        <th>Email</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for job in pending_jobs %}
+                    <tr data-job-id="{{ job.id }}">
+                        <td>
+                            <div class="checkbox-wrap">
+                                <input type="checkbox" class="email-checkbox" data-job-id="{{ job.id }}">
+                            </div>
+                        </td>
+                        <td>{{ job.recruiter_name or 'N/A' }}</td>
+                        <td>{{ job.company_name or 'N/A' }}</td>
+                        <td>{{ job.role_name or 'N/A' }}</td>
+                        <td class="truncate">{{ job.email }}</td>
+                        <td>
+                            <button class="btn btn-sm btn-accent btn-send-email"
+                                    onclick="sendEmail({{ job.id }})">
+                                Send ✉️
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <span class="empty-state-icon">📭</span>
+            <p class="empty-state-text">No pending recipients</p>
+            <p class="empty-state-hint">Search for jobs first to find recruiter email addresses.</p>
+            <a href="{{ url_for('search') }}" class="btn btn-primary">🔍 Search Jobs</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Right: Email Preview & Settings -->
+    <div>
+        <!-- Email Template Preview -->
+        <div class="card mb-3">
+            <div class="card-header">
+                <span class="card-title">📝 Email Template Preview</span>
+            </div>
+            <div class="email-preview">Dear [Recruiter Name],
+
+I hope this message finds you well.
+
+I came across your recent posting regarding the [Role Name] position, and I am very interested in exploring this opportunity.
+
+With my background in software development and passion for building impactful solutions, I believe I could be a strong fit for this role.
+
+Please find my resume attached for your review. I would welcome the opportunity to discuss how my skills and experience align with your team's needs.
+
+Thank you for your time and consideration. I look forward to hearing from you.
+
+Warm regards,
+{{ session.get('user_name', 'Ritik Raj') }}</div>
+        </div>
+
+        <!-- Resume Attachment Status -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">📎 Resume Attachment</span>
+            </div>
+
+            {% if session.get('resume_path') %}
+            <div class="resume-info">
+                <span class="resume-icon">📄</span>
+                <div>
+                    <div class="resume-name">{{ session.get('resume_path', '').split('/')[-1] }}</div>
+                    <div class="resume-label">Will be attached to all outgoing emails</div>
+                </div>
+            </div>
+            <a href="{{ url_for('upload') }}" class="btn btn-sm btn-outline mt-2">Change Resume</a>
+            {% else %}
+            <div class="empty-state" style="padding: 30px 20px;">
+                <span class="empty-state-icon" style="font-size: 36px;">📎</span>
+                <p class="empty-state-text">No resume uploaded</p>
+                <p class="empty-state-hint">Upload a resume to attach it to your emails.</p>
+                <a href="{{ url_for('upload') }}" class="btn btn-primary btn-sm">Upload Resume</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Rate Limit Notice -->
+<div class="notice mt-3">
+    <span class="notice-icon">⚠️</span>
+    <span>Maximum <strong>5 emails per session</strong> for safety. Emails are sent with delays between each to prevent abuse.</span>
+</div>
+{% endblock %}

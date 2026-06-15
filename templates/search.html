@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}Search Jobs{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <h1>🔍 Search Jobs</h1>
+    <p>Search LinkedIn for job postings using keywords. Results are saved automatically.</p>
+</div>
+
+<!-- Search Card -->
+<div class="card mb-3">
+    <div class="card-header">
+        <span class="card-title">🎯 Enter Search Keyword</span>
+    </div>
+
+    <!-- Search Box -->
+    <div class="search-box">
+        <input type="text" id="searchKeyword" class="form-control"
+               placeholder="e.g., Python Developer Remote, Java Developer Contract">
+        <button class="btn btn-primary btn-lg" onclick="searchJobs()">
+            🔍 Search
+        </button>
+    </div>
+
+    <!-- Suggested Keywords -->
+    <div class="search-suggestions">
+        <p>💡 Suggested keywords:</p>
+        <div class="keyword-tags-wrap">
+            <span class="keyword-tag" onclick="fillKeyword('Java Developer Contract')">Java Developer Contract</span>
+            <span class="keyword-tag" onclick="fillKeyword('Python Developer Remote')">Python Developer Remote</span>
+            <span class="keyword-tag" onclick="fillKeyword('Data Analyst')">Data Analyst</span>
+            <span class="keyword-tag" onclick="fillKeyword('Frontend Developer')">Frontend Developer</span>
+            <span class="keyword-tag" onclick="fillKeyword('React Developer')">React Developer</span>
+            <span class="keyword-tag" onclick="fillKeyword('DevOps Engineer')">DevOps Engineer</span>
+        </div>
+    </div>
+</div>
+
+<!-- Keyword History -->
+{% if keyword_history %}
+<div class="card mb-3">
+    <div class="card-header">
+        <span class="card-title">🕐 Search History</span>
+    </div>
+    <div class="keyword-tags-wrap">
+        {% for s in keyword_history %}
+        <span class="keyword-tag" onclick="fillKeyword('{{ s.keyword }}')">
+            {{ s.keyword }}
+            <span class="tag-count">{{ s.results_count }} results</span>
+        </span>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Results Section (hidden until search is done) -->
+<div class="card hidden" id="resultsSection">
+    <div class="card-header">
+        <span class="card-title">📋 Search Results (<span id="resultsCount">0</span> found)</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Recruiter</th>
+                    <th>Company</th>
+                    <th>Role</th>
+                    <th>Email</th>
+                    <th>Post</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="resultsTableBody">
+                <!-- Populated by JavaScript -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Safety Notice -->
+<div class="notice mt-3">
+    <span class="notice-icon">⚠️</span>
+    <span>Please use responsibly. This tool adds delays between requests to respect rate limits. This is for educational and demo purposes only.</span>
+</div>
+{% endblock %}
