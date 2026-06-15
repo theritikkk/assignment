@@ -123,7 +123,7 @@ Before you begin, ensure you have:
 ### Step 1: Clone the Repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/theritikkk/assignment
 cd assignment
 ```
 
